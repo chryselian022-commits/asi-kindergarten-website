@@ -4,7 +4,7 @@ async function api(url,options={}){const r=await fetch(url,{credentials:"same-or
 async function checkSession(){try{await api("/api/admin/me");showDashboard();}catch{showLogin()}}
 function showLogin(){loginPanel.hidden=false;dashboard.hidden=true}
 function showDashboard(){loginPanel.hidden=true;dashboard.hidden=false;loadMedia()}
-document.getElementById("loginForm").addEventListener("submit",async e=>{e.preventDefault();loginMessage.textContent="Signing in…";const fd=nFormData(e.currentTarget);try{await api("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(fd))});e.currentTarget.reset();showDashboard()}catch(err){loginMessage.textContent=err.message}});
+document.getElementById("loginForm").addEventListener("submit",async e=>{e.preventDefault();loginMessage.textContent="Signing in…";const fd=newFormData(e.currentTarget);try{await api("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(fd))});e.currentTarget.reset();showDashboard()}catch(err){loginMessage.textContent=err.message}});
 document.getElementById("logoutButton").addEventListener("click",async()=>{try{await api("/api/admin/logout",{method:"POST"})}finally{showLogin()}});
 document.getElementById("uploadForm").addEventListener("submit",async e=>{e.preventDefault();const msg=document.getElementById("uploadMessage"),fd=new FormData(e.currentTarget);msg.textContent="Uploading…";try{const result=await api("/api/admin/upload",{method:"POST",body:fd});msg.textContent=`Uploaded ${result.uploaded} file(s).`;e.currentTarget.reset();await loadMedia()}catch(err){msg.textContent=err.message}});
 document.getElementById("galleryFilter").addEventListener("change",loadMedia);
