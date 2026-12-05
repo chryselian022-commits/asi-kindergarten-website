@@ -1,12 +1,37 @@
 
-const loginPanel=document.getElementById("loginPanel"),dashboard=document.getElementById("dashboard"),loginMessage=document.getElementById("loginMessage");
-const galleryNames={"home-hero":"Homepage – hero","home-philosophy":"Homepage – philosophy","summer-feature":"Homepage – summer feature","international-english":"International – English","international-math":"International – Math & Science","international-islamic":"International – Islamic Education","national-arabic":"National – Arabic","national-math":"National – Math & Science","national-islamic":"National – Islamic Education","summer-camp":"Summer Camp"};
+const loginPanel = document.getElementById("loginPanel");
+const dashboard = document.getElementById("dashboard");
+const loginMessage = document.getElementById("loginMessage");
 
-async function api(url,options={}) {
-  const r=await fetch(url,{credentials:"same-origin",...options});
-  let data={};
-  try { data=await r.json(); } catch {}
-  if(!r.ok) throw new Error(data.error||"Something went wrong");
+const galleryNames = {
+  "home-hero": "Homepage – hero",
+  "home-philosophy": "Homepage – philosophy",
+  "summer-feature": "Homepage – summer feature",
+  "international-english": "International – English",
+  "international-math": "International – Math & Science",
+  "international-islamic": "International – Islamic Education",
+  "national-arabic": "National – Arabic",
+  "national-math": "National – Math & Science",
+  "national-islamic": "National – Islamic Education",
+  "summer-camp": "Summer Camp"
+};
+
+async function api(url, options = {}) {
+  const response = await fetch(url, {
+    credentials: "same-origin",
+    ...options
+  });
+
+  let data = {};
+
+  try {
+    data = await response.json();
+  } catch {}
+
+  if (!response.ok) {
+    throw new Error(data.error || "Something went wrong");
+  }
+
   return data;
 }
 
@@ -20,96 +45,179 @@ async function checkSession() {
 }
 
 function showLogin() {
-  loginPanel.hidden=false;
-  dashboard.hidden=true;
+  loginPanel.hidden = false;
+  dashboard.hidden = true;
 }
 
 function showDashboard() {
-  loginPanel.hidden=true;
-  dashboard.hidden=false;
+  loginPanel.hidden = true;
+  dashboard.hidden = false;
   loadMedia();
 }
 
-document.getElementById("loginForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const form=e.currentTarget;
-  loginMessage.textContent="Signing in…";
-  const fd=new FormData(form);
+// LOGIN
+const loginForm = document.getElementById("loginForm");
+
+loginForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const form = loginForm;
+  const formData = new FormData(form);
+
+  loginMessage.textContent = "Signing in…";
+
   try {
-    await api("/api/admin/login",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(Object.fromEntries(fd))
+    await api("/api/admin/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(Object.fromEntries(formData))
     });
-    form.reset();
+
+    loginMessage.textContent = "";
     showDashboard();
-  } catch(err) {
-    loginMessage.textContent=err.message;
+
+  } catch (error) {
+    loginMessage.textContent = error.message;
   }
 });
 
-document.getElementById("logoutButton").addEventListener("click",async()=>{
+// LOGOUT
+document.getElementById("logoutButton").addEventListener("click", async function() {
   try {
-    await api("/api/admin/logout",{method:"POST"});
-  } finally {
-    showLogin();
+    await api("/api/admin/logout", {
+      method: "POST"
+    });
+  } catch (error) {
+    console.error("Logout error:", error);
   }
+
+  showLogin();
 });
 
-document.getElementById("uploadForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const form=e.currentTarget;
-  const msg=document.getElementById("uploadMessage");
-  const fd=new FormData(form);
-  msg.textContent="Uploading…";
+// UPLOAD
+const uploadForm = document.getElementById("uploadForm");
+
+uploadForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const form = uploadForm;
+  const message = document.getElementById("uploadMessage");
+  const formData = new FormData(form);
+
+  message.textContent = "Uploading…";
+
   try {
-    const result=await api("/api/admin/upload",{method:"POST",body:fd});
-    msg.textContent=`Uploaded ${result.uploaded} file(s).`;
+    const result = await api("/api/admin/upload", {
+      method: "POST",
+      body: formData
+    });
+
+    message.textContent = `Uploaded ${result.uploaded} file(s).`;
+
     form.reset();
+
     await loadMedia();
-  } catch(err) {
-    msg.textContent=err.message;
+
+  } catch (error) {
+    message.textContent = error.message;
   }
 });
 
-document.getElementById("galleryFilter").addEventListener("change",loadMedia);
+// GALLERY FILTER
+document.getElementById("galleryFilter").addEventListener("change", loadMedia);
 
+// LOAD MEDIA
 async function loadMedia() {
-  const list=document.getElementById("mediaList");
-  const filter=document.getElementById("galleryFilter").value;
-  list.innerHTML="<p>Loading…</p>";
+  const list = document.getElementById("mediaList");
+  const filter = document.getElementById("galleryFilter").value;
+
+  list.innerHTML = "<p>Loading…</p>";
+
   try {
-    const items=await api("/api/media");
-    const select=document.getElementById("galleryFilter");
-    if(select.options.length===1) {
-      Object.entries(galleryNames).forEach(([v,n])=>select.add(new Option(n,v)));
+    const items = await api("/api/media");
+
+    const select = document.getElementById("galleryFilter");
+
+    if (select.options.length === 1) {
+      Object.entries(galleryNames).forEach(([value, name]) => {
+        select.add(new Option(name, value));
+      });
     }
-    const shown=items.filter(x=>!filter||x.gallery===filter);
-    if(!shown.length) {
-      list.innerHTML="<p>No media uploaded for this section yet.</p>";
+
+    const shown = items.filter(item =>
+      !filter || item.gallery === filter
+    );
+
+    if (!shown.length) {
+      list.innerHTML = "<p>No media uploaded for this section yet.</p>";
       return;
     }
-    list.innerHTML=shown.map(x=>`<div class="admin-media-item"><div>${x.type==="video"?`<video src="${x.url}" controls></video>`:`<img src="${x.url}" alt="">`}</div><div><b>${escapeHtml(x.caption||x.filename)}</b><small>${escapeHtml(galleryNames[x.gallery]||x.gallery)} · ${new Date(x.createdAt).toLocaleDateString()}</small></div><button type="button" data-delete="${x.id}">Delete</button></div>`).join("");
-  } catch(err) {
-    list.innerHTML=`<p>${escapeHtml(err.message)}</p>`;
+
+    list.innerHTML = shown.map(item => `
+      <div class="admin-media-item">
+        <div>
+          ${
+            item.type === "video"
+              ? `<video src="${item.url}" controls></video>`
+              : `<img src="${item.url}" alt="">`
+          }
+        </div>
+
+        <div>
+          <b>${escapeHtml(item.caption || item.filename)}</b>
+          <small>
+            ${escapeHtml(galleryNames[item.gallery] || item.gallery)}
+            · ${new Date(item.createdAt).toLocaleDateString()}
+          </small>
+        </div>
+
+        <button type="button" data-delete="${escapeHtml(item.id)}">
+          Delete
+        </button>
+      </div>
+    `).join("");
+
+  } catch (error) {
+    list.innerHTML = `<p>${escapeHtml(error.message)}</p>`;
   }
 }
 
-document.getElementById("mediaList").addEventListener("click",async e=>{
-  const btn=e.target.closest("[data-delete]");
-  if(!btn)return;
-  if(!confirm("Delete this media item from the website?"))return;
+// DELETE MEDIA
+document.getElementById("mediaList").addEventListener("click", async function(event) {
+  const button = event.target.closest("[data-delete]");
+
+  if (!button) return;
+
+  if (!confirm("Delete this media item from the website?")) {
+    return;
+  }
+
   try {
-    await api("/api/admin/media/"+encodeURIComponent(btn.dataset.delete),{method:"DELETE"});
+    await api(
+      "/api/admin/media/" + encodeURIComponent(button.dataset.delete),
+      { method: "DELETE" }
+    );
+
     await loadMedia();
-  } catch(err) {
-    alert(err.message);
+
+  } catch (error) {
+    alert(error.message);
   }
 });
 
-function escapeHtml(s) {
-  return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// HTML SAFETY
+function escapeHtml(value) {
+  return String(value || "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
 }
 
+// START
 checkSession();
 
