@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 150" role="img" aria-labelledby="t d">
+<title id="t">ASI Arjan Stars International Kindergarten</title><desc id="d">Temporary text-based ASI logo placeholder. Replace with the official logo.</desc>
+<defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f5b7d2"/><stop offset="1" stop-color="#8ecfc5"/></linearGradient></defs>
+<circle cx="72" cy="72" r="58" fill="url(#g)"/><path d="M72 22l12 28 30 3-23 19 7 30-26-16-26 16 7-30-23-19 30-3z" fill="#fff" opacity=".95"/>
+<text x="150" y="78" font-family="Arial,sans-serif" font-size="66" font-weight="800" fill="#5b6879">ASI</text>
+<text x="153" y="105" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="1" fill="#7b8794">ARJAN STARS</text>
+<text x="153" y="124" font-family="Arial,sans-serif" font-size="12" letter-spacing="1.5" fill="#7b8794">INTERNATIONAL KINDERGARTEN</text></svg>
